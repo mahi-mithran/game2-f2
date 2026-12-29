@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresco Rheostat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="hud">
+      <div class="brand">FRESCO RHEOSTAT</div>
+      <div class="hud-stats">
+        <span id="hud-level">Level 1</span>
+        <span id="hud-status">Active</span>
+      </div>
+    </header>
+    <main id="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="580"></canvas>
+    </main>
+    <footer id="controls-bar">
+      <div id="belt-controls"></div>
+      <button id="btn-reset" type="button">Reset</button>
+    </footer>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
