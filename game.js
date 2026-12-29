@@ -272,7 +272,46 @@
     playTone(180, 0.12, "sawtooth", 0.06);
     state.status = "menu";
     hudStatus.textContent = "Exited";
-    showScreen("menu");
+    // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
+
+  showScreen("menu");
   };
   document.getElementById("btn-inst-back").onclick = () => showScreen("menu");
   document.getElementById("btn-levels-back").onclick = () => showScreen("menu");
@@ -295,7 +334,46 @@
   document.getElementById("btn-pause-menu").onclick = () => {
     state.status = "menu";
     hudStatus.textContent = "Menu";
-    showScreen("menu");
+    // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
+
+  showScreen("menu");
   };
 
   document.getElementById("btn-reset").onclick = () => {
@@ -304,7 +382,46 @@
   document.getElementById("btn-menu").onclick = () => {
     state.status = "menu";
     hudStatus.textContent = "Menu";
-    showScreen("menu");
+    // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
+
+  showScreen("menu");
   };
 
   document.getElementById("btn-next-level").onclick = () => {
@@ -317,12 +434,90 @@
   };
   document.getElementById("btn-victory-menu").onclick = () => {
     state.status = "menu";
-    showScreen("menu");
+    // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
+
+  showScreen("menu");
   };
   document.getElementById("btn-retry").onclick = () => initLevel(state.levelIndex);
   document.getElementById("btn-gameover-menu").onclick = () => {
     state.status = "menu";
-    showScreen("menu");
+    // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
+
+  showScreen("menu");
   };
 
   function triggerGameOver(reason) {
@@ -590,6 +785,45 @@
     render();
     requestAnimationFrame(loop);
   }
+
+  // Keyboard controls: P/Esc = Pause/Resume, R = Restart, 1-4 = select belt, Left/Right = adjust speed
+  let selectedBelt = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") {
+      if (state.status === "active") {
+        state.status = "paused";
+        hudStatus.textContent = "Paused";
+        showScreen("pause");
+      } else if (state.status === "paused") {
+        state.status = "active";
+        hudStatus.textContent = "Active";
+        showScreen(null);
+      }
+      return;
+    }
+    if (key === "r" && state.status !== "menu") {
+      initLevel(state.levelIndex);
+      return;
+    }
+    if (state.status !== "active") return;
+    if (key >= "1" && key <= "4") {
+      const idx = parseInt(key, 10) - 1;
+      if (idx < state.belts.length) selectedBelt = idx;
+      return;
+    }
+    const belt = state.belts[selectedBelt] || state.belts[0];
+    if (!belt) return;
+    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
+      belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+      playTone(360, 0.06, "square", 0.05);
+      updateReadout(belt);
+    } else if (e.key === "ArrowLeft" || e.key === "-") {
+      belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+      playTone(220, 0.06, "square", 0.05);
+      updateReadout(belt);
+    }
+  });
 
   showScreen("menu");
   requestAnimationFrame(loop);
