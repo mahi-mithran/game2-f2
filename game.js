@@ -289,8 +289,8 @@
     if (state.levelIndex < LEVELS.length - 1) {
       initLevel(state.levelIndex + 1);
     } else {
-      state.status = "menu";
-      showScreen("menu");
+      state.score = 0;
+      initLevel(0);
     }
   };
   document.getElementById("btn-victory-menu").onclick = () => {
