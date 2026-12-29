@@ -88,6 +88,7 @@
     },
     {
       name: "5. Tight Plaster",
+      description: "Drying plaster timer: complete your adjustments before time runs out.",
       plasterTime: 24,
       belts: [
         { id: 0, name: "Upper", x1: 100, x2: 840, y: 190, speed: 55, minSpeed: 20, maxSpeed: 230 },
