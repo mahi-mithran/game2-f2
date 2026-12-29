@@ -199,6 +199,7 @@
   }
 
   function initLevel(index = state.levelIndex) {
+    selectedBelt = 0;
     state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const lvl = LEVELS[state.levelIndex];
     state.belts = lvl.belts.map((b) => ({ ...b }));
@@ -207,7 +208,7 @@
     state.warningText = "";
     state.status = "active";
     hudLevel.textContent = lvl.name;
-    hudScore.textContent = `Score: ${state.score}`;
+    hudScore.textContent = `Score: ${state.score} (Best: ${state.highScore})`;
     hudStatus.textContent = "Active";
     showScreen(null);
     buildControls();
