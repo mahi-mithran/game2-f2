@@ -526,6 +526,20 @@
       ctx.fillText(node.charge, node.x, y + 1);
     }
 
+    // Tutorial hint in Level 1
+    if (state.levelIndex === 0 && state.status === "active" && !state.warningText) {
+      ctx.fillStyle = "rgba(25, 20, 29, 0.85)";
+      ctx.fillRect(180, 24, 600, 34);
+      ctx.strokeStyle = "#d6b273";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(180, 24, 600, 34);
+      ctx.fillStyle = "#e8dcc6";
+      ctx.font = "14px Georgia";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("TUTORIAL: Use '+' and '-' below to adjust belt speed and reach the golden socket!", 480, 41);
+    }
+
     if (state.warningText) {
       ctx.fillStyle = "rgba(140, 22, 22, 0.9)";
       ctx.fillRect(140, 24, 680, 38);
