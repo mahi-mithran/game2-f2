@@ -401,6 +401,29 @@
     ctx.lineTo(910, 130);
     ctx.stroke();
 
+    // Old damaged walls (cracks)
+    ctx.strokeStyle = "rgba(18, 12, 16, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(180, 90);
+    ctx.lineTo(205, 145);
+    ctx.lineTo(190, 210);
+    ctx.moveTo(760, 110);
+    ctx.lineTo(740, 175);
+    ctx.lineTo(770, 240);
+    ctx.stroke();
+
+    // Glowing mosaics
+    for (const mx of [240, 480, 720]) {
+      ctx.fillStyle = "rgba(214, 178, 115, 0.12)";
+      ctx.beginPath();
+      ctx.arc(mx, 86, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(235, 198, 130, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
     // Floating dust motes
     ctx.fillStyle = "rgba(225, 200, 160, 0.22)";
     for (const m of state.motes) {
