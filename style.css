@@ -54,6 +54,27 @@ body {
   font-size: 0.95rem;
 }
 
+#hud-timer {
+  color: #e2b866;
+  font-weight: bold;
+}
+
+.belt-control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #231c24;
+  border: 1px solid #4d3b32;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.belt-label {
+  font-size: 0.85rem;
+  color: #d6b273;
+  min-width: 78px;
+}
+
 #canvas-wrap {
   position: relative;
   background: #0d0b10;
