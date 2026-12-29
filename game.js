@@ -2,11 +2,94 @@
   const canvas = document.getElementById("game-canvas");
   const ctx = canvas.getContext("2d");
   const beltControlsEl = document.getElementById("belt-controls");
+  const hudLevel = document.getElementById("hud-level");
   const hudStatus = document.getElementById("hud-status");
   const hudTimer = document.getElementById("hud-timer");
   const btnReset = document.getElementById("btn-reset");
 
+  const LEVELS = [
+    {
+      name: "1. Apprentice's Rail",
+      plasterTime: 35,
+      belts: [
+        { id: 0, name: "Main Belt", x1: 100, x2: 840, y: 290, speed: 60, minSpeed: 20, maxSpeed: 200 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false }
+      ]
+    },
+    {
+      name: "2. Twin Scaffolding",
+      plasterTime: 32,
+      belts: [
+        { id: 0, name: "Upper Belt", x1: 100, x2: 840, y: 210, speed: 70, minSpeed: 15, maxSpeed: 210 },
+        { id: 1, name: "Lower Belt", x1: 100, x2: 840, y: 370, speed: 110, minSpeed: 15, maxSpeed: 210 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 140, radius: 18, charge: "+", targetX: 810, delivered: false },
+        { id: "N2", beltId: 1, x: 140, radius: 18, charge: "-", targetX: 810, delivered: false }
+      ]
+    },
+    {
+      name: "3. Repulsion Corridor",
+      plasterTime: 30,
+      belts: [
+        { id: 0, name: "North Belt", x1: 100, x2: 840, y: 200, speed: 85, minSpeed: 15, maxSpeed: 220 },
+        { id: 1, name: "South Belt", x1: 100, x2: 840, y: 242, speed: 85, minSpeed: 15, maxSpeed: 220 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false },
+        { id: "N2", beltId: 1, x: 240, radius: 18, charge: "+", targetX: 810, delivered: false }
+      ]
+    },
+    {
+      name: "4. Threefold Nave",
+      plasterTime: 28,
+      belts: [
+        { id: 0, name: "Upper", x1: 100, x2: 840, y: 170, speed: 95, minSpeed: 15, maxSpeed: 220 },
+        { id: 1, name: "Middle", x1: 100, x2: 840, y: 290, speed: 65, minSpeed: 15, maxSpeed: 220 },
+        { id: 2, name: "Lower", x1: 100, x2: 840, y: 410, speed: 120, minSpeed: 15, maxSpeed: 220 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false },
+        { id: "N2", beltId: 1, x: 210, radius: 18, charge: "-", targetX: 810, delivered: false },
+        { id: "N3", beltId: 2, x: 150, radius: 18, charge: "+", targetX: 810, delivered: false }
+      ]
+    },
+    {
+      name: "5. Tight Plaster",
+      plasterTime: 24,
+      belts: [
+        { id: 0, name: "Upper", x1: 100, x2: 840, y: 190, speed: 55, minSpeed: 20, maxSpeed: 230 },
+        { id: 1, name: "Center", x1: 100, x2: 840, y: 234, speed: 130, minSpeed: 20, maxSpeed: 230 },
+        { id: 2, name: "Lower", x1: 100, x2: 840, y: 380, speed: 75, minSpeed: 20, maxSpeed: 230 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 120, radius: 18, charge: "-", targetX: 810, delivered: false },
+        { id: "N2", beltId: 1, x: 190, radius: 18, charge: "-", targetX: 810, delivered: false },
+        { id: "N3", beltId: 2, x: 140, radius: 18, charge: "+", targetX: 810, delivered: false }
+      ]
+    },
+    {
+      name: "6. The Grand Cupola",
+      plasterTime: 22,
+      belts: [
+        { id: 0, name: "Belt I", x1: 100, x2: 840, y: 155, speed: 110, minSpeed: 20, maxSpeed: 240 },
+        { id: 1, name: "Belt II", x1: 100, x2: 840, y: 200, speed: 70, minSpeed: 20, maxSpeed: 240 },
+        { id: 2, name: "Belt III", x1: 100, x2: 840, y: 330, speed: 135, minSpeed: 20, maxSpeed: 240 },
+        { id: 3, name: "Belt IV", x1: 100, x2: 840, y: 376, speed: 80, minSpeed: 20, maxSpeed: 240 }
+      ],
+      nodes: [
+        { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false },
+        { id: "N2", beltId: 1, x: 210, radius: 18, charge: "+", targetX: 810, delivered: false },
+        { id: "N3", beltId: 2, x: 140, radius: 18, charge: "-", targetX: 810, delivered: false },
+        { id: "N4", beltId: 3, x: 230, radius: 18, charge: "-", targetX: 810, delivered: false }
+      ]
+    }
+  ];
+
   const state = {
+    levelIndex: 0,
     belts: [],
     nodes: [],
     plasterTime: 35,
@@ -16,20 +99,16 @@
     lastTime: 0
   };
 
-  function initLevel() {
-    state.belts = [
-      { id: 0, name: "Upper Belt", x1: 100, x2: 840, y: 210, speed: 75, minSpeed: 15, maxSpeed: 200 },
-      { id: 1, name: "Lower Belt", x1: 100, x2: 840, y: 370, speed: 95, minSpeed: 15, maxSpeed: 200 }
-    ];
-    state.nodes = [
-      { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false },
-      { id: "N2", beltId: 0, x: 260, radius: 18, charge: "+", targetX: 810, delivered: false },
-      { id: "N3", beltId: 1, x: 150, radius: 18, charge: "-", targetX: 810, delivered: false }
-    ];
-    state.plasterTime = 35;
-    state.maxPlasterTime = 35;
+  function initLevel(index = state.levelIndex) {
+    state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
+    const lvl = LEVELS[state.levelIndex];
+    state.belts = lvl.belts.map((b) => ({ ...b }));
+    state.nodes = lvl.nodes.map((n) => ({ ...n }));
+    state.plasterTime = lvl.plasterTime;
+    state.maxPlasterTime = lvl.plasterTime;
     state.warningText = "";
     state.status = "active";
+    hudLevel.textContent = lvl.name;
     hudStatus.textContent = "Active";
     buildControls();
   }
@@ -129,7 +208,12 @@
 
     if (state.nodes.every((n) => n.delivered)) {
       state.status = "won";
-      hudStatus.textContent = "All Nodes Delivered!";
+      if (state.levelIndex < LEVELS.length - 1) {
+        hudStatus.textContent = "Level Complete! Advancing...";
+        setTimeout(() => initLevel(state.levelIndex + 1), 1200);
+      } else {
+        hudStatus.textContent = "All 6 Levels Complete!";
+      }
     }
   }
 
