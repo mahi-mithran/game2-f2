@@ -227,6 +227,12 @@
     playTone(280, 0.06);
     showScreen("instructions");
   };
+  document.getElementById("btn-exit").onclick = () => {
+    playTone(180, 0.12, "sawtooth", 0.06);
+    state.status = "menu";
+    hudStatus.textContent = "Exited";
+    showScreen("menu");
+  };
   document.getElementById("btn-inst-back").onclick = () => showScreen("menu");
   document.getElementById("btn-levels-back").onclick = () => showScreen("menu");
 
