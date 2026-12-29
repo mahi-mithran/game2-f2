@@ -444,11 +444,11 @@
       ctx.lineTo(belt.x2, belt.y);
       ctx.stroke();
 
-      // Animated conveyor treads
-      ctx.strokeStyle = "#7a6148";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([10, 14]);
-      ctx.lineDashOffset = -state.treadOffset * (belt.speed / 70);
+      // Animated conveyor treads with visible movement
+      ctx.strokeStyle = "#9b7b59";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([12, 12]);
+      ctx.lineDashOffset = -state.treadOffset * (belt.speed / 50);
       ctx.beginPath();
       ctx.moveTo(belt.x1, belt.y);
       ctx.lineTo(belt.x2, belt.y);
