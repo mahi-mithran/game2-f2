@@ -17,8 +17,26 @@
     gameover: document.getElementById("screen-gameover")
   };
 
-  // Procedural Web Audio API sound effects
+  // Procedural Web Audio API sound effects & ambient horror drone
   let audioCtx = null;
+  let ambientStarted = false;
+  function startAmbientDrone() {
+    if (ambientStarted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(55, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      ambientStarted = true;
+    } catch (_) {
+      // Ignore audio errors if blocked
+    }
+  }
   function playTone(freq, duration, type = "sine", vol = 0.08) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -214,6 +232,7 @@
 
   // Button wiring
   document.getElementById("btn-play").onclick = () => {
+    startAmbientDrone();
     playTone(340, 0.1, "triangle");
     state.score = 0;
     initLevel(0);
