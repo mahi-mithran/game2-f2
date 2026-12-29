@@ -138,9 +138,29 @@
     }
   ];
 
+  const STORAGE_KEY = "fresco_rheostat_save";
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { highScore: 0, unlockedLevel: 0 };
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ highScore: state.highScore, unlockedLevel: state.unlockedLevel })
+      );
+    } catch (_) {}
+  }
+
+  const saved = loadProgress();
   const state = {
     levelIndex: 0,
     score: 0,
+    highScore: saved.highScore || 0,
+    unlockedLevel: saved.unlockedLevel || 0,
     belts: [],
     nodes: [],
     plasterTime: 35,
@@ -167,7 +187,9 @@
     grid.innerHTML = "";
     LEVELS.forEach((lvl, idx) => {
       const btn = document.createElement("button");
-      btn.textContent = lvl.name;
+      const locked = idx > state.unlockedLevel;
+      btn.textContent = locked ? `${lvl.name} (Locked)` : lvl.name;
+      btn.disabled = locked;
       btn.onclick = () => {
         playTone(320, 0.08, "triangle");
         initLevel(idx);
@@ -390,7 +412,12 @@
       state.status = "won";
       const bonus = Math.round(state.plasterTime * 25);
       state.score += 250 + bonus;
-      hudScore.textContent = `Score: ${state.score}`;
+      if (state.score > state.highScore) state.highScore = state.score;
+      if (state.levelIndex + 1 > state.unlockedLevel && state.levelIndex + 1 < LEVELS.length) {
+        state.unlockedLevel = state.levelIndex + 1;
+      }
+      saveProgress();
+      hudScore.textContent = `Score: ${state.score} (Best: ${state.highScore})`;
       hudStatus.textContent = "Complete";
       playTone(440, 0.15, "triangle", 0.08);
       setTimeout(() => playTone(660, 0.22, "triangle", 0.08), 110);
