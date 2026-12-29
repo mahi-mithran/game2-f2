@@ -3,20 +3,46 @@
   const ctx = canvas.getContext("2d");
   const beltControlsEl = document.getElementById("belt-controls");
   const hudLevel = document.getElementById("hud-level");
+  const hudScore = document.getElementById("hud-score");
   const hudStatus = document.getElementById("hud-status");
   const hudTimer = document.getElementById("hud-timer");
-  const btnReset = document.getElementById("btn-reset");
+
+  // Overlays
+  const screens = {
+    menu: document.getElementById("screen-menu"),
+    instructions: document.getElementById("screen-instructions"),
+    levels: document.getElementById("screen-levels"),
+    pause: document.getElementById("screen-pause"),
+    victory: document.getElementById("screen-victory"),
+    gameover: document.getElementById("screen-gameover")
+  };
+
+  // Procedural Web Audio API sound effects
+  let audioCtx = null;
+  function playTone(freq, duration, type = "sine", vol = 0.08) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {
+      // Ignore audio errors if blocked
+    }
+  }
 
   const LEVELS = [
     {
       name: "1. Apprentice's Rail",
       plasterTime: 35,
-      belts: [
-        { id: 0, name: "Main Belt", x1: 100, x2: 840, y: 290, speed: 60, minSpeed: 20, maxSpeed: 200 }
-      ],
-      nodes: [
-        { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false }
-      ]
+      belts: [{ id: 0, name: "Main Belt", x1: 100, x2: 840, y: 290, speed: 60, minSpeed: 20, maxSpeed: 200 }],
+      nodes: [{ id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false }]
     },
     {
       name: "2. Twin Scaffolding",
@@ -90,14 +116,41 @@
 
   const state = {
     levelIndex: 0,
+    score: 0,
     belts: [],
     nodes: [],
     plasterTime: 35,
-    maxPlasterTime: 35,
     warningText: "",
-    status: "active", // active | won | lost
+    status: "menu", // menu | active | paused | won | lost
+    treadOffset: 0,
+    flicker: 1,
+    motes: Array.from({ length: 28 }, () => ({
+      x: Math.random() * 960,
+      y: Math.random() * 580,
+      r: 1 + Math.random() * 2,
+      vy: -8 - Math.random() * 14
+    })),
     lastTime: 0
   };
+
+  function showScreen(name) {
+    Object.values(screens).forEach((el) => el.classList.add("hidden"));
+    if (name && screens[name]) screens[name].classList.remove("hidden");
+  }
+
+  function buildLevelGrid() {
+    const grid = document.getElementById("level-grid");
+    grid.innerHTML = "";
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = lvl.name;
+      btn.onclick = () => {
+        playTone(320, 0.08, "triangle");
+        initLevel(idx);
+      };
+      grid.appendChild(btn);
+    });
+  }
 
   function initLevel(index = state.levelIndex) {
     state.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
@@ -105,11 +158,12 @@
     state.belts = lvl.belts.map((b) => ({ ...b }));
     state.nodes = lvl.nodes.map((n) => ({ ...n }));
     state.plasterTime = lvl.plasterTime;
-    state.maxPlasterTime = lvl.plasterTime;
     state.warningText = "";
     state.status = "active";
     hudLevel.textContent = lvl.name;
+    hudScore.textContent = `Score: ${state.score}`;
     hudStatus.textContent = "Active";
+    showScreen(null);
     buildControls();
   }
 
@@ -127,14 +181,18 @@
       const dec = document.createElement("button");
       dec.textContent = "-";
       dec.onclick = () => {
+        if (state.status !== "active") return;
         belt.speed = Math.max(belt.minSpeed, belt.speed - 20);
+        playTone(220, 0.06, "square", 0.05);
         updateReadout(belt);
       };
 
       const inc = document.createElement("button");
       inc.textContent = "+";
       inc.onclick = () => {
+        if (state.status !== "active") return;
         belt.speed = Math.min(belt.maxSpeed, belt.speed + 20);
+        playTone(360, 0.06, "square", 0.05);
         updateReadout(belt);
       };
 
@@ -148,22 +206,102 @@
     if (el) el.textContent = `${belt.name}: ${Math.round(belt.speed)}`;
   }
 
-  btnReset.addEventListener("click", initLevel);
+  // Button wiring
+  document.getElementById("btn-play").onclick = () => {
+    playTone(340, 0.1, "triangle");
+    state.score = 0;
+    initLevel(0);
+  };
+  document.getElementById("btn-levels").onclick = () => {
+    playTone(280, 0.06);
+    buildLevelGrid();
+    showScreen("levels");
+  };
+  document.getElementById("btn-instructions").onclick = () => {
+    playTone(280, 0.06);
+    showScreen("instructions");
+  };
+  document.getElementById("btn-inst-back").onclick = () => showScreen("menu");
+  document.getElementById("btn-levels-back").onclick = () => showScreen("menu");
+
+  document.getElementById("btn-pause").onclick = () => {
+    if (state.status === "active") {
+      state.status = "paused";
+      hudStatus.textContent = "Paused";
+      showScreen("pause");
+    }
+  };
+  document.getElementById("btn-resume").onclick = () => {
+    if (state.status === "paused") {
+      state.status = "active";
+      hudStatus.textContent = "Active";
+      showScreen(null);
+    }
+  };
+  document.getElementById("btn-pause-restart").onclick = () => initLevel(state.levelIndex);
+  document.getElementById("btn-pause-menu").onclick = () => {
+    state.status = "menu";
+    hudStatus.textContent = "Menu";
+    showScreen("menu");
+  };
+
+  document.getElementById("btn-reset").onclick = () => {
+    if (state.status !== "menu") initLevel(state.levelIndex);
+  };
+  document.getElementById("btn-menu").onclick = () => {
+    state.status = "menu";
+    hudStatus.textContent = "Menu";
+    showScreen("menu");
+  };
+
+  document.getElementById("btn-next-level").onclick = () => {
+    if (state.levelIndex < LEVELS.length - 1) {
+      initLevel(state.levelIndex + 1);
+    } else {
+      state.status = "menu";
+      showScreen("menu");
+    }
+  };
+  document.getElementById("btn-victory-menu").onclick = () => {
+    state.status = "menu";
+    showScreen("menu");
+  };
+  document.getElementById("btn-retry").onclick = () => initLevel(state.levelIndex);
+  document.getElementById("btn-gameover-menu").onclick = () => {
+    state.status = "menu";
+    showScreen("menu");
+  };
+
+  function triggerGameOver(reason) {
+    state.status = "lost";
+    state.warningText = reason;
+    hudStatus.textContent = "Failed";
+    playTone(110, 0.35, "sawtooth", 0.1);
+    document.getElementById("gameover-msg").textContent = reason;
+    showScreen("gameover");
+  }
 
   function update(dt) {
+    state.treadOffset = (state.treadOffset + dt * 40) % 24;
+    state.flicker = 0.92 + Math.sin(performance.now() * 0.008) * 0.05 + (Math.random() - 0.5) * 0.03;
+
+    for (const m of state.motes) {
+      m.y += m.vy * dt;
+      if (m.y < 0) {
+        m.y = 580;
+        m.x = Math.random() * 960;
+      }
+    }
+
     if (state.status !== "active") return;
 
-    // Drying plaster timer
     state.plasterTime = Math.max(0, state.plasterTime - dt);
     hudTimer.textContent = `Plaster: ${state.plasterTime.toFixed(1)}s`;
     if (state.plasterTime <= 0) {
-      state.status = "lost";
-      state.warningText = "Plaster dried before mosaic nodes reached their sockets!";
-      hudStatus.textContent = "Failed: Plaster Dried";
+      triggerGameOver("The plaster dried before all mosaic nodes reached their sockets.");
       return;
     }
 
-    // Move nodes along connected rails
     for (const node of state.nodes) {
       if (node.delivered) continue;
       const belt = state.belts[node.beltId];
@@ -171,10 +309,10 @@
       if (node.x >= node.targetX) {
         node.x = node.targetX;
         node.delivered = true;
+        playTone(520, 0.12, "triangle", 0.07);
       }
     }
 
-    // Collision & identical-charge rule detection
     state.warningText = "";
     for (let i = 0; i < state.nodes.length; i++) {
       for (let j = i + 1; j < state.nodes.length; j++) {
@@ -187,13 +325,10 @@
         const minDist = a.radius + b.radius;
 
         if (dist <= minDist + 2) {
-          state.status = "lost";
           if (a.charge === b.charge) {
-            state.warningText = "ELECTRICAL VIOLATION: Identical charges collided!";
-            hudStatus.textContent = "Failed: Charge Violation";
+            triggerGameOver("ELECTRICAL VIOLATION: Two identical-charge nodes collided!");
           } else {
-            state.warningText = "COLLISION: Mosaic nodes shattered!";
-            hudStatus.textContent = "Failed: Collision";
+            triggerGameOver("COLLISION: Mosaic nodes shattered against each other!");
           }
           return;
         } else if (dist < minDist + 55) {
@@ -208,20 +343,28 @@
 
     if (state.nodes.every((n) => n.delivered)) {
       state.status = "won";
-      if (state.levelIndex < LEVELS.length - 1) {
-        hudStatus.textContent = "Level Complete! Advancing...";
-        setTimeout(() => initLevel(state.levelIndex + 1), 1200);
-      } else {
-        hudStatus.textContent = "All 6 Levels Complete!";
-      }
+      const bonus = Math.round(state.plasterTime * 25);
+      state.score += 250 + bonus;
+      hudScore.textContent = `Score: ${state.score}`;
+      hudStatus.textContent = "Complete";
+      playTone(440, 0.15, "triangle", 0.08);
+      setTimeout(() => playTone(660, 0.22, "triangle", 0.08), 110);
+
+      const isLast = state.levelIndex >= LEVELS.length - 1;
+      document.getElementById("victory-title").textContent = isLast ? "Grand Cupola Restored!" : "Mosaic Preserved";
+      document.getElementById("victory-msg").textContent = isLast
+        ? `You mastered all 6 levels! Final Score: ${state.score}`
+        : `Time Bonus: +${bonus} | Total Score: ${state.score}`;
+      document.getElementById("btn-next-level").textContent = isLast ? "Play Again" : "Next Level";
+      showScreen("victory");
     }
   }
 
   function drawDomeEnvironment() {
     const grad = ctx.createRadialGradient(480, 140, 40, 480, 290, 560);
-    grad.addColorStop(0, "#241d29");
+    grad.addColorStop(0, `rgba(42, 32, 48, ${state.flicker})`);
     grad.addColorStop(0.6, "#15111a");
-    grad.addColorStop(1, "#0a080d");
+    grad.addColorStop(1, "#07060a");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -245,19 +388,37 @@
     ctx.moveTo(50, 130);
     ctx.lineTo(910, 130);
     ctx.stroke();
+
+    // Floating dust motes
+    ctx.fillStyle = "rgba(225, 200, 160, 0.22)";
+    for (const m of state.motes) {
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function render() {
     drawDomeEnvironment();
 
-    // Draw conveyor belts & rails
     for (const belt of state.belts) {
-      ctx.strokeStyle = "#5c4a38";
-      ctx.lineWidth = 12;
+      ctx.strokeStyle = "#47372a";
+      ctx.lineWidth = 14;
       ctx.beginPath();
       ctx.moveTo(belt.x1, belt.y);
       ctx.lineTo(belt.x2, belt.y);
       ctx.stroke();
+
+      // Animated conveyor treads
+      ctx.strokeStyle = "#7a6148";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 14]);
+      ctx.lineDashOffset = -state.treadOffset * (belt.speed / 70);
+      ctx.beginPath();
+      ctx.moveTo(belt.x1, belt.y);
+      ctx.lineTo(belt.x2, belt.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
       // Target socket
       ctx.strokeStyle = "#d6b273";
@@ -267,10 +428,16 @@
       ctx.stroke();
     }
 
-    // Draw electrically charged mosaic nodes
     for (const node of state.nodes) {
       const y = state.belts[node.beltId].y;
       const isPos = node.charge === "+";
+
+      // Electrical aura
+      ctx.fillStyle = isPos ? "rgba(196, 69, 54, 0.24)" : "rgba(58, 124, 165, 0.24)";
+      ctx.beginPath();
+      ctx.arc(node.x, y, node.radius + 7, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = isPos ? "#c44536" : "#3a7ca5";
       ctx.beginPath();
       ctx.arc(node.x, y, node.radius, 0, Math.PI * 2);
@@ -287,9 +454,8 @@
       ctx.fillText(node.charge, node.x, y + 1);
     }
 
-    // Warning banner
     if (state.warningText) {
-      ctx.fillStyle = "rgba(140, 22, 22, 0.88)";
+      ctx.fillStyle = "rgba(140, 22, 22, 0.9)";
       ctx.fillRect(140, 24, 680, 38);
       ctx.strokeStyle = "#ff8a7a";
       ctx.lineWidth = 1.5;
@@ -310,6 +476,6 @@
     requestAnimationFrame(loop);
   }
 
-  initLevel();
+  showScreen("menu");
   requestAnimationFrame(loop);
 })();

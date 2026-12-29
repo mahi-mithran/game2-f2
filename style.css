@@ -118,3 +118,80 @@ button {
 button:hover {
   background: #3d302b;
 }
+
+button.primary {
+  background: #6b2d26;
+  border-color: #c46a5a;
+  color: #fff3e6;
+}
+
+button.primary:hover {
+  background: #873930;
+}
+
+.footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 6, 11, 0.86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  backdrop-filter: blur(2px);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.panel {
+  background: #19141d;
+  border: 2px solid #594436;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+  padding: 28px 34px;
+  border-radius: 6px;
+  max-width: 520px;
+  width: 90%;
+  text-align: center;
+}
+
+.panel h1, .panel h2 {
+  color: #d6b273;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #bfb097;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+  line-height: 1.45;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.rules-list {
+  text-align: left;
+  margin: 14px 0 22px;
+  padding-left: 18px;
+  line-height: 1.6;
+  color: #d8cbb8;
+  font-size: 0.92rem;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 14px 0 20px;
+}
