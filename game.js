@@ -59,7 +59,8 @@
       ]
     },
     {
-      name: "3. Repulsion Corridor",
+      name: "3. Polarity Corridor",
+      description: "Positive (+) and negative (-) nodes with clear charge indicators.",
       plasterTime: 30,
       belts: [
         { id: 0, name: "North Belt", x1: 100, x2: 840, y: 200, speed: 85, minSpeed: 15, maxSpeed: 220 },
@@ -67,7 +68,7 @@
       ],
       nodes: [
         { id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false },
-        { id: "N2", beltId: 1, x: 240, radius: 18, charge: "+", targetX: 810, delivered: false }
+        { id: "N2", beltId: 1, x: 240, radius: 18, charge: "-", targetX: 810, delivered: false }
       ]
     },
     {
