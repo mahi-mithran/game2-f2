@@ -40,8 +40,9 @@
   const LEVELS = [
     {
       name: "1. Apprentice's Rail",
-      plasterTime: 35,
-      belts: [{ id: 0, name: "Main Belt", x1: 100, x2: 840, y: 290, speed: 60, minSpeed: 20, maxSpeed: 200 }],
+      description: "One conveyor belt: adjust speed to deliver the mosaic node safely.",
+      plasterTime: 40,
+      belts: [{ id: 0, name: "Main Belt", x1: 100, x2: 840, y: 290, speed: 45, minSpeed: 20, maxSpeed: 200 }],
       nodes: [{ id: "N1", beltId: 0, x: 130, radius: 18, charge: "+", targetX: 810, delivered: false }]
     },
     {
