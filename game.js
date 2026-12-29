@@ -780,7 +780,7 @@
   }
 
   function loop(ts) {
-    const dt = Math.min(0.05, (ts - state.lastTime) / 1000 || 0);
+    const dt = state.lastTime ? Math.min(0.033, (ts - state.lastTime) / 1000) : 0;
     state.lastTime = ts;
     update(dt);
     render();
