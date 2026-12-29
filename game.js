@@ -326,6 +326,18 @@
     }
 
     state.warningText = "";
+    // Prevent two nodes with identical charge from occupying the same rail
+    for (let i = 0; i < state.nodes.length; i++) {
+      for (let j = i + 1; j < state.nodes.length; j++) {
+        const a = state.nodes[i];
+        const b = state.nodes[j];
+        if (!a.delivered && !b.delivered && a.beltId === b.beltId && a.charge === b.charge) {
+          triggerGameOver("RAIL VIOLATION: Two identical-charge nodes cannot occupy the same rail!");
+          return;
+        }
+      }
+    }
+
     for (let i = 0; i < state.nodes.length; i++) {
       for (let j = i + 1; j < state.nodes.length; j++) {
         const a = state.nodes[i];
