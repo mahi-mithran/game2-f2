@@ -73,6 +73,7 @@
     },
     {
       name: "4. Threefold Nave",
+      description: "Rail validation: prevent identical charges from sharing the same rail.",
       plasterTime: 28,
       belts: [
         { id: 0, name: "Upper", x1: 100, x2: 840, y: 170, speed: 95, minSpeed: 15, maxSpeed: 220 },
