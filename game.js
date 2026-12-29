@@ -313,6 +313,8 @@
   }
 
   function update(dt) {
+    if (state.status === "paused") return;
+
     state.treadOffset = (state.treadOffset + dt * 40) % 24;
     state.flicker = 0.92 + Math.sin(performance.now() * 0.008) * 0.05 + (Math.random() - 0.5) * 0.03;
 
