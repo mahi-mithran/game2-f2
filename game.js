@@ -103,6 +103,7 @@
     },
     {
       name: "6. The Grand Cupola",
+      description: "Final challenge: combine multiple conveyors, electrical rail rules, and the drying timer.",
       plasterTime: 22,
       belts: [
         { id: 0, name: "Belt I", x1: 100, x2: 840, y: 155, speed: 110, minSpeed: 20, maxSpeed: 240 },
