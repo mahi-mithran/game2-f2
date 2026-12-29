@@ -461,6 +461,12 @@
       ctx.beginPath();
       ctx.arc(810, belt.y, 24, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Speed indicator along conveyor belt
+      ctx.fillStyle = "#d6b273";
+      ctx.font = "12px Georgia";
+      ctx.textAlign = "left";
+      ctx.fillText(`${Math.round(belt.speed)} px/s`, belt.x1, belt.y - 14);
     }
 
     for (const node of state.nodes) {
