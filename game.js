@@ -53,9 +53,62 @@
     if (readout) readout.textContent = `Speed: ${state.beltSpeed}`;
   }
 
-  function render() {
-    ctx.fillStyle = "#120f17";
+  function drawDomeEnvironment() {
+    // Vaulted Renaissance dome background
+    const grad = ctx.createRadialGradient(480, 140, 40, 480, 290, 560);
+    grad.addColorStop(0, "#241d29");
+    grad.addColorStop(0.6, "#15111a");
+    grad.addColorStop(1, "#0a080d");
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Dome ribs & faded fresco plaster arches
+    ctx.strokeStyle = "rgba(182, 148, 98, 0.16)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 7; i++) {
+      const x = 120 + i * 120;
+      ctx.beginPath();
+      ctx.moveTo(480, 20);
+      ctx.quadraticCurveTo(x, 180, x - 40 + i * 12, 560);
+      ctx.stroke();
+    }
+
+    // Old wooden scaffolding beams
+    ctx.strokeStyle = "#3b2c22";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(60, 80);
+    ctx.lineTo(60, 540);
+    ctx.moveTo(900, 80);
+    ctx.lineTo(900, 540);
+    ctx.moveTo(50, 130);
+    ctx.lineTo(910, 130);
+    ctx.stroke();
+
+    // Cross-bracing
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(75, 56, 42, 0.7)";
+    ctx.beginPath();
+    ctx.moveTo(60, 130);
+    ctx.lineTo(140, 240);
+    ctx.moveTo(900, 130);
+    ctx.lineTo(820, 240);
+    ctx.stroke();
+
+    // Plaster mosaic medallions
+    for (const mx of [240, 480, 720]) {
+      ctx.fillStyle = "rgba(166, 128, 78, 0.08)";
+      ctx.beginPath();
+      ctx.arc(mx, 90, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(214, 178, 115, 0.2)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  function render() {
+    drawDomeEnvironment();
 
     // Rail
     ctx.strokeStyle = "#5c4a38";

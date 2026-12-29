@@ -40,6 +40,14 @@ body {
   font-weight: bold;
 }
 
+.mission-banner {
+  font-size: 0.82rem;
+  color: #bfb097;
+  font-style: italic;
+  text-align: center;
+  max-width: 460px;
+}
+
 .hud-stats {
   display: flex;
   gap: 18px;
