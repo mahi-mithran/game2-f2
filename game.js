@@ -47,10 +47,11 @@
     },
     {
       name: "2. Twin Scaffolding",
-      plasterTime: 32,
+      description: "Multiple conveyors: balance different belt speeds to keep nodes apart.",
+      plasterTime: 34,
       belts: [
-        { id: 0, name: "Upper Belt", x1: 100, x2: 840, y: 210, speed: 70, minSpeed: 15, maxSpeed: 210 },
-        { id: 1, name: "Lower Belt", x1: 100, x2: 840, y: 370, speed: 110, minSpeed: 15, maxSpeed: 210 }
+        { id: 0, name: "Upper Belt", x1: 100, x2: 840, y: 205, speed: 55, minSpeed: 15, maxSpeed: 210 },
+        { id: 1, name: "Lower Belt", x1: 100, x2: 840, y: 375, speed: 125, minSpeed: 15, maxSpeed: 210 }
       ],
       nodes: [
         { id: "N1", beltId: 0, x: 140, radius: 18, charge: "+", targetX: 810, delivered: false },
